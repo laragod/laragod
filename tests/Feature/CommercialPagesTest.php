@@ -524,8 +524,96 @@ final class CommercialPagesTest extends TestCase
 
             $this->assertStringNotContainsString('notes=', $source, $view);
             $this->assertStringNotContainsString("get('notes')", $source, $view);
-            $this->assertStringContainsString('LaragodContactNotes', $source, $view);
         }
+    }
+
+    public function test_home_opens_with_the_quick_contact_form(): void
+    {
+        foreach (self::LOCALES as $locale) {
+            $html = $this->html("/{$locale}");
+
+            $form = strpos($html, 'data-quick-contact');
+            $firstSectionAfterHero = strpos($html, '<!-- Pains Section -->');
+
+            $this->assertNotFalse($form);
+            $this->assertNotFalse($firstSectionAfterHero);
+            $this->assertLessThan($firstSectionAfterHero, $form);
+            $this->assertStringContainsString('name="service" required', $html);
+            $this->assertStringContainsString(' required', $this->messageField($html));
+        }
+    }
+
+    public function test_every_quick_contact_service_is_a_valid_service(): void
+    {
+        $this->assertEqualsCanonicalizing(
+            config('offer.quick_contact_services'),
+            array_keys(ContactController::getQuickServiceLabels()),
+        );
+    }
+
+    public function test_audit_and_configurator_use_the_quick_form_with_an_optional_message(): void
+    {
+        foreach (['/en/audit', '/en/pricing'] as $url) {
+            $html = $this->html($url);
+
+            $this->assertStringContainsString('data-quick-contact', $html, $url);
+            $this->assertStringNotContainsString('name="service"', $html, $url);
+            $this->assertStringNotContainsString(' required', $this->messageField($html), $url);
+        }
+
+        $this->assertStringContainsString('href="#cfg-contact"', $this->html('/en/pricing'));
+    }
+
+    private function messageField(string $html): string
+    {
+        if (preg_match('/<textarea id="message"[^>]*>/', $html, $matches) !== 1) {
+            $this->fail('The page has no message field.');
+        }
+
+        return $matches[0];
+    }
+
+    public function test_quick_form_reaches_the_notification_with_the_visitor_summary(): void
+    {
+        /** @var MockInterface&NotificationManager $manager */
+        $manager = Mockery::mock(NotificationManager::class);
+
+        /** @var Expectation $expectation */
+        $expectation = $manager->shouldReceive('sendContactNotification');
+        $expectation->once()
+            ->withArgs(fn (string $name, string $email, string $message): bool => str_contains($message, 'Configured package') && str_contains($message, 'Monthly total: £650'))
+            ->andReturn(true);
+
+        $this->app->instance(NotificationManager::class, $manager);
+
+        $this->postJson('/contact', [
+            'services' => ['ongoing-support'],
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'message' => 'Configured package',
+            'tech_notes' => 'Monthly total: £650',
+            'website' => '',
+        ])->assertOk()->assertJson(['ok' => true]);
+    }
+
+    public function test_honeypot_submission_looks_successful_but_sends_nothing(): void
+    {
+        /** @var MockInterface&NotificationManager $manager */
+        $manager = Mockery::mock(NotificationManager::class);
+
+        /** @var Expectation $expectation */
+        $expectation = $manager->shouldReceive('sendContactNotification');
+        $expectation->never();
+
+        $this->app->instance(NotificationManager::class, $manager);
+
+        $this->postJson('/contact', [
+            'services' => ['ongoing-support'],
+            'name' => 'Bot',
+            'email' => 'bot@example.com',
+            'message' => 'Buy things',
+            'website' => 'https://spam.example.com',
+        ])->assertOk()->assertJson(['ok' => true]);
     }
 
     public function test_contact_page_offers_budget_labels_in_every_currency(): void

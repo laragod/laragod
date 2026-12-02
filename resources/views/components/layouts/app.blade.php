@@ -142,34 +142,6 @@
         })();
     </script>
 
-    {{-- Carries the audit and configurator summary to the contact form. Kept out of the URL so a
-         visitor's answers never reach server logs or analytics. --}}
-    <script>
-        window.LaragodContactNotes = (function () {
-            const storageKey = 'laragod_contact_notes';
-
-            return {
-                set(text) {
-                    try {
-                        sessionStorage.setItem(storageKey, text);
-                    } catch (e) {}
-                },
-                get() {
-                    try {
-                        return sessionStorage.getItem(storageKey);
-                    } catch (e) {
-                        return null;
-                    }
-                },
-                clear() {
-                    try {
-                        sessionStorage.removeItem(storageKey);
-                    } catch (e) {}
-                },
-            };
-        })();
-    </script>
-
     <!-- Initialize theme before page renders to prevent flash. Light is the default; dark is opt-in. -->
     <script>
         try {

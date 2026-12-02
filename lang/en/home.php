@@ -9,7 +9,6 @@ return [
         'title_part1' => 'Software that runs your business.',
         'title_part2' => 'Code you own from day one.',
         'description' => 'Custom systems, integrations and ongoing care, built on Laravel by senior engineers. Clear prices, no lock-in, and no single developer your business depends on.',
-        'cta_call' => 'Book a free 30-minute call',
         'cta_audit' => 'Take the 10-question audit',
         'cta_pricing' => 'See prices',
     ],

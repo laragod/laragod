@@ -117,12 +117,12 @@ POST /contact                    → ContactController@store   ->name('contact.s
 
 - `config/offer.php` is the single source of truth for prices, currencies, budget ranges, the configurator and audit scoring. Wording lives in `lang/{en,pl}/`. Never hard-code a price in a view.
 - Prices render through `x-price` and `App\Support\Money`. The visitor's currency (PLN, GBP, EUR) stays in localStorage and is applied by `window.LaragodCurrency` in the layout, with no cookies, so GET pages stay cacheable.
-- The audit and configurator pass their summary to the contact form through sessionStorage (`window.LaragodContactNotes`), never through the URL. Only `?services=` is a query parameter.
+- `x-quick-contact` is the short contact form: at the top of the home page, and under the audit result and the configurator, where it sends the visitor's answers as `tech_notes`. Answers never go in a URL. Use it once per page. The 3-step `x-onboarding-form` stays on the contact page for visitors who want to give more detail.
 
 ### Pages
 
 1. **Home** (`resources/views/home.blade.php`)
-   - Hero section with CTA buttons, offer packages and links to the audit and pricing pages
+   - Hero section with the quick contact form, offer packages and links to the audit and pricing pages
 
 Further pages built on the same components: `pricing`, `process`, `audit`, `agencies`, `faq`, `industries/index`, `industries/show`, `services/show`.
 

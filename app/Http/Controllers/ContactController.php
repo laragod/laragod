@@ -92,6 +92,19 @@ class ContactController extends Controller
     }
 
     /**
+     * Get the shorter service list for the quick contact form.
+     *
+     * @return array<string, string>
+     */
+    public static function getQuickServiceLabels(): array
+    {
+        /** @var array<int, string> $keys */
+        $keys = config('offer.quick_contact_services');
+
+        return array_intersect_key(self::getServiceLabels(), array_flip($keys));
+    }
+
+    /**
      * Get localized budget labels with amounts in the given currency.
      *
      * @return array<string, string>
@@ -152,6 +165,14 @@ class ContactController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        // Honeypot on the quick form: answer as if it worked, so a bot learns nothing.
+        if ($request->filled('website')) {
+            return response()->json([
+                'ok' => true,
+                'message' => __('contact.response.success'),
+            ]);
+        }
+
         $validator = Validator::make($request->all(), [
             'services' => ['required', 'array', 'min:1'],
             'services.*' => ['string', 'in:' . implode(',', self::SERVICE_KEYS)],

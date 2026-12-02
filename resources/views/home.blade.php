@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('meta.title.home')" :description="__('meta.description.home')">
     <!-- Hero Section -->
-    <section class="relative bg-white dark:bg-gray-900 py-24 lg:py-36 transition-colors duration-200 overflow-hidden">
+    <section class="relative bg-white dark:bg-gray-900 py-8 lg:py-16 transition-colors duration-200 overflow-hidden">
         {{-- Background decorations --}}
         <div class="absolute inset-0 bg-mesh-gradient"></div>
         <div class="absolute inset-0 bg-grid opacity-50"></div>
@@ -9,19 +9,16 @@
         <div class="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl"></div>
         <div class="absolute bottom-20 right-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
 
-        {{-- Code bracket decorations --}}
-        <div class="hidden xl:block absolute top-32 left-[6%] text-primary/20 font-mono text-8xl font-bold select-none">{</div>
-        <div class="hidden xl:block absolute bottom-32 right-[6%] text-primary/20 font-mono text-8xl font-bold select-none">}</div>
-
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-5xl mx-auto">
+        {{-- Phones read headline, form, then the rest, so the form is on the first screen. --}}
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-x-14 lg:gap-y-6">
+            <div class="text-center lg:text-left lg:self-end">
                 {{-- Brand tagline for entity establishment --}}
                 <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 tracking-widest uppercase mb-4">
                     {{ __('home.hero.brand_tagline') }}
                 </p>
 
                 {{-- Badge --}}
-                <div class="animate-fade-in-up inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 mb-8">
+                <div class="animate-fade-in-up inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 mb-6">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -29,32 +26,31 @@
                     <span class="text-sm font-medium text-primary">{{ __('home.hero.badge') }}</span>
                 </div>
 
-                <h1 class="animate-fade-in-up text-3xl min-[360px]:text-4xl sm:text-5xl lg:text-6xl font-heading font-bold text-gray-900 dark:text-white leading-[1.1] tracking-tight text-hero" style="animation-delay: 0.1s">
+                <h1 class="animate-fade-in-up text-3xl min-[360px]:text-4xl sm:text-5xl font-heading font-bold text-gray-900 dark:text-white leading-[1.1] tracking-tight text-hero" style="animation-delay: 0.1s">
                     {{ __('home.hero.title_part1') }}<br>
                     <span class="text-gradient">{{ __('home.hero.title_part2') }}</span>
                 </h1>
-                <p class="animate-fade-in-up mt-8 text-xl lg:text-2xl text-gray-600 dark:text-gray-400 leading-relaxed max-w-3xl mx-auto" style="animation-delay: 0.2s">
+            </div>
+
+            <x-quick-contact class="animate-fade-in-up lg:col-start-2 lg:row-start-1 lg:row-span-2" style="animation-delay: 0.2s"
+                :title="__('contact.quick.title')" :description="__('contact.quick.description')"
+                :submit="__('contact.quick.submit')" :service-options="$quickServices" />
+
+            <div class="text-center lg:text-left lg:self-start">
+                <p class="animate-fade-in-up text-lg lg:text-xl text-gray-600 dark:text-gray-400 leading-relaxed" style="animation-delay: 0.2s">
                     {{ __('home.hero.description') }}
                 </p>
-                <div class="animate-fade-in-up mt-12 flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-center" style="animation-delay: 0.3s">
-                    <a href="{{ locale_route('contact.show') }}" class="group btn btn-primary btn-shimmer px-10 py-4 text-lg">
-                        {{ __('home.hero.cta_call') }}
-                        <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                        </svg>
-                    </a>
-                    <a href="{{ locale_route('audit') }}" class="btn btn-outline px-10 py-4 text-lg">
+                <div class="animate-fade-in-up mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center gap-x-6 gap-y-4 justify-center lg:justify-start" style="animation-delay: 0.3s">
+                    <a href="{{ locale_route('audit') }}" class="btn btn-outline">
                         {{ __('home.hero.cta_audit') }}
                     </a>
-                </div>
-                <p class="animate-fade-in-up mt-6" style="animation-delay: 0.35s">
                     <a href="{{ locale_route('pricing') }}" class="inline-flex items-center font-semibold text-primary hover:underline">
                         {{ __('home.hero.cta_pricing') }}
                         <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
                         </svg>
                     </a>
-                </p>
+                </div>
             </div>
         </div>
     </section>

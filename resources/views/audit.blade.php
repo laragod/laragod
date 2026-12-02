@@ -32,7 +32,6 @@
             'thresholds' => $auditConfig['thresholds'],
             'recommendations' => $auditConfig['recommendations'],
             'packages' => $packages,
-            'contactUrl' => locale_route('contact.show'),
             'nav' => __('audit.nav'),
             'result' => __('audit.result'),
         ];
@@ -60,12 +59,19 @@
             </noscript>
 
             <div id="audit-app" class="hidden scroll-mt-24 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden"></div>
+
+            <div id="audit-contact" class="hidden mt-8 scroll-mt-24">
+                <x-quick-contact :title="__('contact.quick.audit_title')" :description="__('contact.quick.audit_description')"
+                    :submit="__('contact.quick.submit')" :default-message="__('audit.result.contact_note')" />
+            </div>
         </div>
     </section>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const app = document.getElementById('audit-app');
+            const contact = document.getElementById('audit-contact');
+            const contactForm = contact.querySelector('[data-quick-contact]');
             const data = @json($auditData);
             const has = (group, key) => Object.prototype.hasOwnProperty.call(group, key);
             const dimensionKeys = Object.keys(data.result.dimensions);
@@ -245,8 +251,10 @@
 
                 const actions = element('div', 'mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3');
                 const call = element('a', 'btn btn-primary btn-shimmer', data.result.book_call);
-                call.href = data.contactUrl + '?services=' + encodeURIComponent(data.packages[packageKey].service);
-                call.addEventListener('click', () => window.LaragodContactNotes.set(contactNotes(levels)));
+                call.href = '#audit-contact';
+                contactForm.dataset.services = pack.service;
+                contactForm.dataset.notes = contactNotes(levels);
+                contact.classList.remove('hidden');
                 const view = element('a', 'btn btn-outline', data.result.view_package);
                 view.href = pack.url;
                 actions.append(call, view);
@@ -258,6 +266,7 @@
                 restart.addEventListener('click', () => {
                     answers = {};
                     current = 0;
+                    contact.classList.add('hidden');
                     renderQuestion(true);
                 });
                 body.append(restart);

@@ -9,7 +9,6 @@ return [
         'title_part1' => 'Oprogramowanie, na którym stoi Twoja firma.',
         'title_part2' => 'Kod jest Twój od pierwszego dnia.',
         'description' => 'Systemy na miarę, integracje i stała opieka techniczna. Budowane w Laravelu przez seniorów. Jasne ceny, bez uzależnienia od dostawcy i bez jednego programisty, od którego zależy cała firma.',
-        'cta_call' => 'Umów bezpłatną rozmowę (30 min)',
         'cta_audit' => 'Zrób audyt w 10 pytaniach',
         'cta_pricing' => 'Zobacz ceny',
     ],

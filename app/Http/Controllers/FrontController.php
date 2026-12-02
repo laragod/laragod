@@ -213,6 +213,7 @@ final class FrontController extends Controller
         $slugs = config('offer.home_projects');
 
         return view('home', [
+            'quickServices' => ContactController::getQuickServiceLabels(),
             'projects' => array_map($this->getProjectSummary(...), $slugs),
         ]);
     }

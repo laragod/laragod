@@ -43,7 +43,6 @@
         'defaults' => ['h' => $defaultHours, 'r' => $defaultResponse, 'c' => $defaultCto],
         'currencies' => array_keys(config('offer.currencies')),
         'services' => ['care' => $packages['care']['service'], 'cto' => $packages['cto']['service']],
-        'contactUrl' => locale_route('contact.show'),
     ];
 @endphp
 
@@ -165,7 +164,7 @@
         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('offer.configurator.summary.term') }}</p>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('offer.net_note') }}</p>
 
-        <a id="cfg-start" href="{{ locale_route('contact.show', ['services' => $packages['care']['service']]) }}" class="mt-6 btn btn-primary btn-shimmer w-full">
+        <a id="cfg-start" href="#cfg-contact" class="mt-6 btn btn-primary btn-shimmer w-full">
             {{ __('offer.configurator.summary.start') }}
         </a>
         <button type="button" id="cfg-copy" class="mt-3 btn btn-outline w-full" aria-live="polite">
@@ -176,6 +175,11 @@
             <input type="text" id="cfg-link" readonly aria-label="{{ __('offer.configurator.summary.copy_link') }}" class="form-control text-sm">
         </div>
     </aside>
+</div>
+
+<div id="cfg-contact" class="mt-10 max-w-3xl mx-auto scroll-mt-24">
+    <x-quick-contact :title="__('contact.quick.configurator_title')" :description="__('contact.quick.configurator_description')"
+        :submit="__('contact.quick.configurator_submit')" :default-message="__('offer.configurator.summary.contact_note')" />
 </div>
 
 <script>
@@ -292,9 +296,9 @@
             history.replaceState(history.state, '', url);
         }
 
-        let contactNotes = '';
+        const contactForm = $('cfg-contact').querySelector('[data-quick-contact]');
 
-        function contactUrl(monthly, oneOff, oneOffTotal, monthlyTotal) {
+        function syncContactForm(monthly, oneOff, oneOffTotal, monthlyTotal) {
             const price = prices => money.format(prices[money.current], money.current).replace(/ /g, ' ');
             const describe = line => line.label + ': ' + (line.prices[money.current] === 0 ? t.response.included : price(line.prices));
             const notes = [t.summary.contact_note, ...monthly.map(describe), t.summary.monthly_total + ': ' + price(monthlyTotal)];
@@ -305,14 +309,9 @@
 
             notes.push(t.summary.term, netNote);
 
-            const services = state.c !== 'none' ? [cfg.services.care, cfg.services.cto] : [cfg.services.care];
-
-            contactNotes = notes.join('\n');
-
-            return cfg.contactUrl + '?services=' + services.join(',');
+            contactForm.dataset.services = (state.c !== 'none' ? [cfg.services.care, cfg.services.cto] : [cfg.services.care]).join(',');
+            contactForm.dataset.notes = notes.join('\n');
         }
-
-        $('cfg-start').addEventListener('click', () => window.LaragodContactNotes.set(contactNotes));
 
         function render() {
             const monthly = monthlyLines();
@@ -324,7 +323,7 @@
             $('cfg-monthly-total').dataset.price = JSON.stringify(monthlyTotal);
             $('cfg-one-off-total').dataset.price = JSON.stringify(oneOffTotal);
             $('cfg-one-off-row').classList.toggle('hidden', oneOff.length === 0);
-            $('cfg-start').href = contactUrl(monthly, oneOff, oneOffTotal, monthlyTotal);
+            syncContactForm(monthly, oneOff, oneOffTotal, monthlyTotal);
             money.apply(root);
         }
 

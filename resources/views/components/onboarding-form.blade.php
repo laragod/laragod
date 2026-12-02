@@ -285,7 +285,6 @@
                 const json = await res.json();
 
                 if (res.ok && json.ok) {
-                    window.LaragodContactNotes.clear();
                     document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
                     document.querySelector('#multi-step-form > .flex')?.classList.add('hidden');
                     form.insertAdjacentHTML('afterbegin', `
@@ -319,14 +318,11 @@
         syncBudgetLabels();
         document.addEventListener('currencychange', syncBudgetLabels);
 
-        // Prefill from the pricing, audit and agencies pages. Services are only matched against
-        // existing chips, and the summary is only ever assigned through .value, never rendered as HTML.
+        // Prefill from links on the pricing and agencies pages. Values are only matched against existing chips.
         const requestedServices = (new URLSearchParams(window.location.search).get('services') || '').split(',');
         form.querySelectorAll('input[name="services[]"]').forEach(input => {
             if (requestedServices.includes(input.value)) input.checked = true;
         });
-        const notes = window.LaragodContactNotes.get();
-        if (notes) $('tech_notes').value = notes.slice(0, 1000);
 
         goTo(1);
     });

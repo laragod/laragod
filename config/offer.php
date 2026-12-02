@@ -26,6 +26,19 @@ return [
         'EUR' => ['symbol' => '€', 'symbol_first' => true, 'group' => ','],
     ],
 
+    // Services offered on the short form at the top of the home page.
+    'quick_contact_services' => [
+        'web-app',
+        'internal-tool',
+        'api-integration',
+        'automation-ai',
+        'legacy-rescue',
+        'ongoing-support',
+        'audit-review',
+        'fractional-cto',
+        'other',
+    ],
+
     // Contact form budget ranges as [from, to]; null marks an open end.
     'budget_ranges' => [
         'under-5k' => ['PLN' => [null, 25000], 'GBP' => [null, 5000], 'EUR' => [null, 6000]],
